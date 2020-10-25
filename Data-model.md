@@ -1,4 +1,4 @@
-# NOSQL model
+# NoSQL model
 ![](https://psv4.userapi.com/c856528/u139938256/docs/d4/dad2b8a3eb1a/graph_1.png?extra=X77V2jfUrgnZ-r2ztlFkMJIih9VhPvjxI_72tANVzDdAkRA8kMidmx0gL1brqIVVleFIEah9h8nd5BGh7h5jOrXqeC8Z_uoIZTFwDQqVVz7JJiptU5u4gzKp5t_EhsITGi3vzXIY3UhtM8SBKX8ZHib0)
 
 ## Сущности
@@ -52,10 +52,6 @@ Vway = V_id = 4B;
 Поиск самого короткого пути от точки с **osm_id = point1_osm_id** до точки с **osm_id = point2_osm_id**. Количество запросов - 1.
 
 `MATCH (a { osm_id:point1_osm_id }),(b { osm_id:point2_osm_id }), p = shortestPath((a)-[*..]-(b)) RETURN p`
-
-Поиск пути от точки point_1 до точки point_2 через точки с количеством осадков не больше max_precipitation_val. Количество запросов - 
-
-``
 
 # SQL model
 ![](https://psv4.userapi.com/c856428/u139938256/docs/d7/4a2f74dd44ef/n_2.png?extra=UmnUxa3xCa3BQ0qL1hJ9tQoY0BrQDxQaSUDhbYQUvgO1TLMb8kIu_w5GIZcoB31d4xS3TOTen-gZFHq4bQkIbo6HbVy73qu_ae9-EzhHpQ3aMu_v9Cxse63CKzh5_I0Rv11wX1Q7BJ6rPDSP2DrrjKog)
@@ -121,6 +117,10 @@ WHERE (point.lon - point_lon)*(point.lon - point_lon) + (point.lat - point_lat)*
 
 `SELECT * FROM r WHERE r.end_point_id = point2_id AND char_length(path) = (SELECT MIN(char_length(path)) FROM r WHERE r.end_point_id = point2_id);`
 
-Поиск пути от точки point_1 до точки point_2 через точки с количеством осадков не больше max_precipitation_val. Количество запросов - 
+# Сравнение двух моделей
 
-``
+По объему памяти при хранении N точек SQL модель занимает **N*72B**, NoSQL модель **N*40B**.
+
+По количеству и сложности требуемых запросов более оптимальной является NoSQL модель.
+
+Вывод: для задачи построения маршрута на карте предпочтительнее использовать NoSQL модель.
