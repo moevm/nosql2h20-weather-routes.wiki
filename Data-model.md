@@ -34,12 +34,12 @@ Vway = V_id = 4B;
 
 ## Запросы
 ### Общие
-Получение информации о точке c **osm_id = point_osm_id**:
+Получение информации о точке c **osm_id = point_osm_id**.
 
-`MATCH(a {osm_id:point_osm_id}) RETURN a.lat as latitude, a.lon as longitude`
+`MATCH(a {osm_id:point_osm_id}) RETURN a.lat as latitude, a.lon as longitude, a.pracipitation_value as precipitation_value`
 
 
-Создание пары точек и пути:
+Создание пары точек и пути.
 
 `CREATE (c:Point {osm_id: point1_osm_id, lat: point1_lat, lon: point1_lon, precipitation_value: point1_precipitation_value})-[:way]->(b:Point {osm_id: point2_osm_id, lat: point2_lat, lon: point2_lon, precipitation_value: point2_precipitation_value})`
 
@@ -95,24 +95,31 @@ Vway = Vs_p_id + Ve_p_id = 8B + 8B = 16B;
 
 ## Запросы
 ### Общие
-Получение информации о точке c **osm_id = point_osm_id**:
+Получение информации о точке c **id = point_id**.
 
-``
+`SELECT point.lat, point.lon, point.precipitation_value FROM "Point" point
+WHERE point.id = point_id`
 
+Создание пары точек и пути. Количество запросов - 3.
 
-Создание пары точек и пути:
+`INSERT INTO "Point" VALUES (point1_id, point1_lat, point1_lon, point1_precipitation_value);`
 
-``
+`INSERT INTO "Point" VALUES (point2_id, point2_lat, point2_lon, point2_precipitation_value);`
+
+`INSERT INTO "Way" VALUES (point1_id, point2_id);`
 
 ### Use-case запросы:
 
-Поиск точки, максимально близкой к данной. Количество запросов - 
+Поиск точки, максимально близкой к точке с координатами **lat = point_lat** и **lon = point_lon**. Количество запросов - 1.
 
-``
+`SELECT * FROM "Point" point
+WHERE (point.lon - point_lon)*(point.lon - point_lon) + (point.lat - point_lat)*(point.lat - point_lat)  < distance;`
 
-Поиск пути от точки point_1 до точки point_2 глубиной не больше depth. Количество запросов - 
+Поиск самого короткого пути от точки с **id = point1_id** до точки с **id = point2_id**. Количество запросов - 2.
 
-``
+`WITH RECURSIVE r AS ( SELECT way.start_point_id, way.end_point_id, '1' as path FROM "Ways" way WHERE way.start_point_id = point1_id UNION SELECT way2.start_point_id, way2.end_point_id, r.path || ' ' || r.end_point_id FROM "Ways" way2 JOIN r ON way2.start_point_id = r.end_point_id)`
+
+`SELECT * FROM r WHERE r.end_point_id = point2_id AND char_length(path) = (SELECT MIN(char_length(path)) FROM r WHERE r.end_point_id = point2_id);`
 
 Поиск пути от точки point_1 до точки point_2 через точки с количеством осадков не больше max_precipitation_val. Количество запросов - 
 
