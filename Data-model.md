@@ -34,24 +34,24 @@ Vway = V_id = 4B;
 
 ## Запросы
 ### Общие
-Получение информации о точке:
+Получение информации о точке c **osm_id = point_osm_id**:
 
-`MATCH(a {osm_id:1}) RETURN a.lat as latitude, a.lon as longitude`
+`MATCH(a {osm_id:point_osm_id}) RETURN a.lat as latitude, a.lon as longitude`
 
 
 Создание пары точек и пути:
 
-`CREATE (c:Point {osm_id: 1, lat: 113.4, lon: 113.4, precipitation_value = 0})-[:way]->(b:Point {osm_id: 2, lat: 114.4, lon: 114.4, precipitation_value = 0})`
+`CREATE (c:Point {osm_id: point1_osm_id, lat: point1_lat, lon: point1_lon, precipitation_value: point1_precipitation_value})-[:way]->(b:Point {osm_id: point2_osm_id, lat: point2_lat, lon: point2_lon, precipitation_value: point2_precipitation_value})`
 
 ### Use-case запросы:
 
-Поиск точки, максимально близкой к данной. Количество запросов - 
+Поиск точки, максимально близкой к точке с координатами **lat = point_lat** и **lon = point_lon**. Количество запросов - 1.
 
-``
+`MATCH (a) WHERE distance(point({latitude: a.lat, longitude: a.lon}), point({latitude: point_lat, longitude: point_lon})) < distance RETURN a as node, distance(point({latitude: a.lat, longitude: a.lon}), point({latitude: point_lat, longitude: point_lon})) as distance`
 
-Поиск пути от точки point_1 до точки point_2 глубиной не больше depth. Количество запросов - 
+Поиск самого короткого пути от точки с **osm_id = point1_osm_id** до точки с **osm_id = point2_osm_id**. Количество запросов - 1.
 
-``
+`MATCH (a { osm_id:point1_osm_id }),(b { osm_id:point2_osm_id }), p = shortestPath((a)-[*..]-(b)) RETURN p`
 
 Поиск пути от точки point_1 до точки point_2 через точки с количеством осадков не больше max_precipitation_val. Количество запросов - 
 
@@ -95,7 +95,7 @@ Vway = Vs_p_id + Ve_p_id = 8B + 8B = 16B;
 
 ## Запросы
 ### Общие
-Получение информации о точке:
+Получение информации о точке c **osm_id = point_osm_id**:
 
 ``
 
