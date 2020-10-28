@@ -111,7 +111,7 @@ WHERE point.id = point_id`
 `SELECT * FROM "Point" point
 WHERE (point.lon - point_lon)*(point.lon - point_lon) + (point.lat - point_lat)*(point.lat - point_lat)  < distance;`
 
-Поиск самого короткого пути от точки с **id = point1_id** до точки с **id = point2_id**. Количество запросов - 2.
+Поиск самого короткого пути от точки с **id = point1_id** до точки с **id = point2_id**. Количество запросов - 2 (но больших и страшных).
 
 `WITH RECURSIVE r AS ( SELECT way.start_point_id, way.end_point_id, '1' as path FROM "Ways" way WHERE way.start_point_id = point1_id UNION SELECT way2.start_point_id, way2.end_point_id, r.path || ' ' || r.end_point_id FROM "Ways" way2 JOIN r ON way2.start_point_id = r.end_point_id)`
 
