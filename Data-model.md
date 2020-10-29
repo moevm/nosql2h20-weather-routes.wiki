@@ -90,8 +90,6 @@ Vexcess(20B, B) = (N * 20 * 64B + B * 59B) / (B * 20 * 48B + B * 47B) = 1339/100
 `MATCH (a { osm_id:point1_osm_id }),(b { osm_id:point2_osm_id }), p = shortestPath((a)-[*..]-(b)) RETURN p`
 
 # SQL model
-
-(В ПРОЦЕССЕ ПЕРЕДЕЛЫВАНИЯ)
 ![](https://psv4.userapi.com/c856336/u139938256/docs/d17/402d9b72aff6/n_2__2.png?extra=RXkjxpxW3-5PyP64T6UdVdowCjzPH75CxNunnmvoVjdRzg-SN396CFrkGma5_8hkhgPye3jJ9oPpoW3Sac7_WvdOfdwH6nFB9yVYbco1pZBEY0vWYPTuCZrkYVMCgzyll04ia1kMEXRkUhHRw5i8ZT6S)
 ## Сущности
 #### Taблица Point - точка на карте:
