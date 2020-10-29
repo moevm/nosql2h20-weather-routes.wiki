@@ -180,7 +180,7 @@ WHERE point.id = point_id`
 
 `INSERT INTO "Point" VALUES (point2_id, point2_lat, point2_lon, point2_precipitation_value);`
 
-`INSERT INTO "Way" VALUES (point1_id, point2_id);`
+`INSERT INTO "Path" VALUES (path_id, point1_id, point2_id);`
 
 ### Use-case запросы:
 
@@ -191,7 +191,7 @@ WHERE (point.lon - point_lon)*(point.lon - point_lon) + (point.lat - point_lat)*
 
 Поиск самого короткого пути от точки с **id = point1_id** до точки с **id = point2_id**. Количество запросов - 2 (но больших и страшных).
 
-`WITH RECURSIVE r AS ( SELECT way.start_point_id, way.end_point_id, '1' as path FROM "Ways" way WHERE way.start_point_id = point1_id UNION SELECT way2.start_point_id, way2.end_point_id, r.path || ' ' || r.end_point_id FROM "Ways" way2 JOIN r ON way2.start_point_id = r.end_point_id)`
+`WITH RECURSIVE r AS ( SELECT way.start_point_id, way.end_point_id, '1' as path FROM "Path" way WHERE way.start_point_id = point1_id UNION SELECT way2.start_point_id, way2.end_point_id, r.path || ' ' || r.end_point_id FROM "Ways" way2 JOIN r ON way2.start_point_id = r.end_point_id)`
 
 `SELECT * FROM r WHERE r.end_point_id = point2_id AND char_length(path) = (SELECT MIN(char_length(path)) FROM r WHERE r.end_point_id = point2_id);`
 
