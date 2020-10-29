@@ -35,7 +35,7 @@ Vpoint = V_id + Vosm_id + Vlon + Vlat+ Vp_val = 4B + 8B + 4B+ 4B + 8B = 28B
 
 Vway = V_id + Vosm_id = 4B + 8B = 12B
 
-В среднем название улицы содержит 15 символов, а номер дома - 3 символа => Vstreet = 12B, Vhouse_number = 3B.
+В среднем название улицы содержит 15 символов, а номер дома - 3 символа => Vstreet = 12B, Vhouse_number = 3B:
 
 Vbuilding = V_id + Vinner_way_id + Vouter_way_id + Vstreet + Vhouse_number = 4B + 8B + 8B + 12B + 3B = 35B
 
@@ -55,6 +55,7 @@ V2 = Vbuilding + 2 * Vstart_point = 35B + 12B = 47B
  V(N) = V1 * N + V2 * P = N * 64B + B * 47B
 
 ### Избыточность модели
+(В ПРОЦЕССЕ)
 Так как данные не дублируются, модель не является избыточной.
 
 ## Запросы
@@ -79,9 +80,11 @@ V2 = Vbuilding + 2 * Vstart_point = 35B + 12B = 47B
 `MATCH (a { osm_id:point1_osm_id }),(b { osm_id:point2_osm_id }), p = shortestPath((a)-[*..]-(b)) RETURN p`
 
 # SQL model
-![](https://psv4.userapi.com/c856428/u139938256/docs/d7/4a2f74dd44ef/n_2.png?extra=UmnUxa3xCa3BQ0qL1hJ9tQoY0BrQDxQaSUDhbYQUvgO1TLMb8kIu_w5GIZcoB31d4xS3TOTen-gZFHq4bQkIbo6HbVy73qu_ae9-EzhHpQ3aMu_v9Cxse63CKzh5_I0Rv11wX1Q7BJ6rPDSP2DrrjKog)
+
+(В ПРОЦЕССЕ ПЕРЕДЕЛЫВАНИЯ)
+![](https://psv4.userapi.com/c856420/u139938256/docs/d13/cbaa8baee4cb/n_3.png?extra=eNb-PVqJ5wJPfRW4VRr4pKWpLLPcAAaawaARdmI3GA9lxPTcch_At4bK728jxGzMTORpGCs51744oNzggKHzz7h9Oi85oMe93m2VIjXYp3jIct_LVq63uLnGCUgbNvNs7liq8oXiur48_DaNc9Wtqpow)
 ## Сущности
-#### Taблица Point - точка на карте.
+#### Taблица Point - точка на карте:
 
 id (Integer) - идентификатор точки в OpenStreetMap;
  
@@ -91,20 +94,40 @@ lat (Float) - широта точки;
 
 precipitation_value (Integer) - количество осадков в данной точке.
 
-#### Таблица Way - путь между двумя точками.
+#### Таблица Way - путь между двумя точками:
+
+id (Integer) - идентификатор пути;
 
 start_point_id (Integer) - id первой точки;
 
 end_point_id (Integer) - id второй точки.
 
+### Таблица Building - здание на карте:
+
+id (Integer) - идентификатор здания;
+
+inner_way_id (Integer) - идентификатор пути, который объединяет точки внутри здания;
+
+outer_way_id (Integer) - идентификатор пути, который объединяет точки снаружи здания;
+
+street (VARCHAR(20)) - название улицы;
+
+house_number (VARCHAR(6)) - номер дома.
+
 ## Размер данных
 Vpoint = Vid + Vlon+ Vlat = 8B + 4B + 4B + 8B = 24B;
 
-Vway = Vs_p_id + Ve_p_id = 8B + 8B = 16B;
+Vway = V_id + Vs_p_id + Ve_p_id = 8B + 8B + 8B = 24B;
 
-В среднем одна точка соединена с тремя другими точками:
+Vbuilding = Vid + Vinner_way_id + Vouter_way_id + Vstreet + Vhouse_number = 8B + 8B + 8B + 20B + 6B = 50B
 
- V = Vpoint + 3 * Vway = 72B;
+Рассчитаем количество данных: 
+
+V1 = Vpoint + 3 * Vway = 96B;
+
+Каждое здание соединено с двумя путями:
+
+V2 = Vbuilding
 
 ### Направление роста модели при увеличении количества объектов
 При хранении N точек:
