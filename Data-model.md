@@ -14,7 +14,7 @@ precipitation_value (Integer) - количество осадков в данн�
 
 #### WAY- связь, описывающая путь между точками:
 
-osm_id (Integer) - идентификатор пути в OpenStreetMap;
+osm_id (Integer) - идентификатор пути в OpenStreetMap.
 
 #### Building - вершина графа, здание на карте:
 
@@ -24,11 +24,11 @@ outer_way_id (Integer) - идентификатор пути, который о�
 
 street (String) - название улицы;
 
-house_number (String) - номер дома;
+house_number (String) - номер дома.
 
 #### START_POINT- связь, соединяющая описание здания с первыми точками путей, которые в него входят.
 
-way_id (Integer) - идентификатор пути
+way_id (Integer) - идентификатор пути.
 
 ## Размер данных
 Vpoint = V_id + Vosm_id + Vlon + Vlat+ Vp_val = 4B + 8B + 4B+ 4B + 8B = 28B
