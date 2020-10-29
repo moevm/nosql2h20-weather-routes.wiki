@@ -1,5 +1,5 @@
 # NoSQL model
-![](https://psv4.userapi.com/c856216/u139938256/docs/d9/c7e2c15d52f8/graph_4.png?extra=yj4XfhqTkUDLptSh69yZbh4m-QntdnaqYDQ84wNbrfal8w3GHy4KPM2qb0VFFOmtCEEJy_VSrwTe81wLTPdhP5yQtEJOTFttJkpbytomqVtmiVVuqJ8ckNJfGC7j2D_rNmn0528zLd93LAh3ZQuN0paX)
+![](https://psv4.userapi.com/c856436/u139938256/docs/d5/42f311bc1ab8/graph_6.png?extra=ZnrsB30XUVEzR4bcIuNOV2Z-h_EmekfxN0cPig3RyBFX19NNFY0h46gXsVoWbqVwh-f0mFSHqDjCRk_WJeRdMXUMX_PMrWsc1XquuDZ-FRxPh7IJMXe2y17CRYElQBk9lQbeYWCvqcxTbCVlbYWRKO3T)
 
 ## Сущности
 #### Point - вершина графа, точка на карте:
@@ -12,61 +12,55 @@ lat (Float) - широта точки;
 
 precipitation_value (Integer) - количество осадков в данной точке.
 
-#### WAY- связь, описывающая путь между точками:
+#### WAY- связь, описывающая путь между точками.
 
-osm_id (Integer) - идентификатор пути в OpenStreetMap.
+#### Object- вершина графа, объект на карте:
 
-#### Building - вершина графа, здание на карте:
-
-inner_way_id (Integer) - идентификатор пути, который объединяет точки внутри здания;
-
-outer_way_id (Integer) - идентификатор пути, который объединяет точки снаружи здания;
+name (String) - название объекта;
 
 street (String) - название улицы;
 
 house_number (String) - номер дома.
 
-#### START_POINT- связь, соединяющая описание здания с первыми точками путей, которые в него входят.
-
-way_id (Integer) - идентификатор пути.
+#### MEMBER- связь, соединяющая описание объекта с точками путей, которые в него входят.
 
 ## Размер данных
 Vpoint = V_id + Vosm_id + Vlon + Vlat+ Vp_val = 4B + 8B + 4B+ 4B + 8B = 28B
 
-Vway = V_id + Vosm_id = 4B + 8B = 12B
+Vway = V_id = 4B = 4B
 
-В среднем название улицы содержит 15 символов, а номер дома - 3 символа => Vstreet = 12B, Vhouse_number = 3B:
+В среднем название объекта и название улицы содержит 12 символов, а номер дома - 3 символа => Vname = 15B, Vstreet = 15B, Vhouse_number = 3B:
 
-Vbuilding = V_id + Vinner_way_id + Vouter_way_id + Vstreet + Vhouse_number = 4B + 8B + 8B + 12B + 3B = 35B
+Vobject = V_id + Vname + Vstreet + Vhouse_number = 4B + 15B + 15B + 3B = 37B
 
-Vstart_point = V_id + Vway_id = 4B + 8B = 12B
+Vmember = V_id = 4B = 4B
 
 В среднем одна точка соединена с тремя другими точками:
 
- V1 = Vpoint + 3 * Vway = 64B
+ V1 = Vpoint + 3 * Vway = 40B
 
-Каждое здание соединено с двумя точками:
+В каждый объект в среднем входит 20 точек:
 
-V2 = Vbuilding + 2 * Vstart_point = 35B + 12B = 59B
+V = Vobject + 20 * (Vmember + V1) = 917B
 
 ### Направление роста модели при увеличении количества объектов
-При хранении графа с N точками и B зданиями его размер:
+При хранении графа с N объектами его размер:
 
- V(N, B) = V1 * N + V2 * P = N * 64B + B * 59B
+V(N) = N * V = N * 917B
 
 ### Избыточность модели
 
-Фактический объем данных при хранении графа с N точками и B зданиями:
+Фактический объем данных при хранении графа с N объектами:
 
-Vfact(N, B) = N * 64B + B * 59B
+Vfact(N) = N * 917B
 
-Чистый объем данных при хранении графа с N точками и B зданиями:
+Чистый объем данных при хранении графа с N объектами:
 
-Vclear(N, B) = N * (24B * 3 * 8B) + B * (31B + 2 * 8B) = N * 48B + B * 47B
+Vclear(N) = N * (33B + 20 * 24B) = N * 513B 
 
-Избыточность при N = 20B
+Избыточность
 
-Vexcess(20B, B) = (N * 20 * 64B + B * 59B) / (B * 20 * 48B + B * 47B) = 1339/1007 = 1.32
+Vexcess(N) = (N * 917B) / (N * 513B) = 1.79
 
 ## Запросы
 ### Общие
@@ -90,7 +84,7 @@ Vexcess(20B, B) = (N * 20 * 64B + B * 59B) / (B * 20 * 48B + B * 47B) = 1339/100
 `MATCH (a { osm_id:point1_osm_id }),(b { osm_id:point2_osm_id }), p = shortestPath((a)-[*..]-(b)) RETURN p`
 
 # SQL model
-![](https://psv4.userapi.com/c856336/u139938256/docs/d17/402d9b72aff6/n_2__2.png?extra=RXkjxpxW3-5PyP64T6UdVdowCjzPH75CxNunnmvoVjdRzg-SN396CFrkGma5_8hkhgPye3jJ9oPpoW3Sac7_WvdOfdwH6nFB9yVYbco1pZBEY0vWYPTuCZrkYVMCgzyll04ia1kMEXRkUhHRw5i8ZT6S)
+![](https://psv4.userapi.com/c856532/u139938256/docs/d10/bf8beb069461/n_2__4.png?extra=qdvyzaTfQt3jqIMG7n4AVLfwudZd4QAb7hy7FzC-91MvoOJ9CpmaeURm32ghKEpZY3ZGk5RPMUUm__M3Y6-UPcifwnFHVNVJezWkj-1Y1RrzO3SZ5RbQNR7aCJXPssvqj5LuW9C4SmSVKFWnGFfF0kMi)
 ## Сущности
 #### Taблица Point - точка на карте:
 
@@ -102,68 +96,64 @@ lat (Float) - широта точки;
 
 precipitation_value (Integer) - количество осадков в данной точке.
 
-#### Таблица Path - путь между двумя точками:
-
-id (Integer) - идентификатор;
+#### Таблица WAY - путь между двумя точками:
 
 start_point_id (Integer) - id первой точки;
 
 end_point_id (Integer) - id второй точки.
 
-### Таблица Path_to_way - таблица для объединения путей между точками в основной путь:
+### Таблица Object - объект на карте:
 
-way_id (Integer) - идентификатор основного пути;
+id (Integer) - идентификатор объекта;
 
-path_id (Integer) - идентификатор пути.
-
-### Таблица Building - здание на карте:
-
-id (Integer) - идентификатор здания;
-
-inner_way_id (Integer) - идентификатор основного пути, который объединяет точки внутри здания;
-
-outer_way_id (Integer) - идентификатор основного пути, который объединяет точки снаружи здания;
+name (VARCHAR(20)) - название объекта;
 
 street (VARCHAR(20)) - название улицы;
 
 house_number (VARCHAR(6)) - номер дома.
 
+### Таблица Point_to_object - показывает принадлежность точки к объекту:
+
+object_id (Integer) - идентификатор объекта;
+
+point_id (Integer) - идентификатор точки.
+
 ## Размер данных
 Vpoint = Vid + Vlon+ Vlat = 8B + 4B + 4B + 8B = 24B
 
-Vpath = Vid + Vs_p_id + Ve_p_id = 8B + 8B + 8B = 24B
+Vway = Vs_p_id + Ve_p_id = 8B + 8B = 16B
 
-Vpath_to_way = Vway_id + Vpath_id = 8B + 8B = 16B
+Vobject = Vid + Vname+ Vstreet + Vhouse_number = 8B + 20B + 20B + 6B = 54B
 
-Vbuilding = Vid + Vinner_way_id + Vouter_way_id + Vstreet + Vhouse_number = 8B + 8B + 8B + 20B + 6B = 50B
+Vpoint_to_object = Vobject_id + Vpoint_id = 8B + 8B = 16B
 
 В среднем одна точка соединена с тремя другими:
 
-V1 = Vpoint + 3 * V path = 96B
+V1 = Vpoint + 3 * V way = 72B
 
-Каждое здание соединено с двумя основными путями, в каждый основной путь входит в среднем 9 соединительных путей (path):
+В среднем к одному объекту принадлежит 20 точек:
 
-V2 = Vbuilding + 2 * 9 * V path_to_way = 338B
+V = Vobj + 20 * (Vpoint_to_object + V1) = 1814B
 
 ### Направление роста модели при увеличении количества объектов
 
-При хранении N точек и B зданий:
+При хранении N объектов:
 
- V(N, B) = N * V1 + B * V2 = N * 96B + B * 338B
+ V(N) = N * V = N * 1814B
 
 ### Избыточность модели
 
-Фактический объем данных при хранении N точек и B зданий:
+Фактический объем данных при хранении N объектов:
 
-Vfact(N, B) = N * 96B + B * 338B
+Vfact(N) = N * 1814B
 
-Чистый объем данных при хранении графа с N точками и B зданиями:
+Чистый объем данных при хранении N объектов:
 
-Vclear(N, B) = N * (16B + 3 * 16B) + B * (42B + 2 * 9 * 16B) = N * 64B + B * 330B
+Vclear(N) = N * 1646B 
 
-Избыточность при N = 20B
+Избыточность
 
-Vexcess(20B, B) = (B * 20 * 96B + B * 338B) / (B * 20 * 64B + B * 330B) = 2258/1610 = 1.59
+Vexcess(N) = (N *1814B) / (N * 1646B) = 1.1 
 
 ## Запросы
 ### Общие
@@ -178,7 +168,7 @@ WHERE point.id = point_id`
 
 `INSERT INTO "Point" VALUES (point2_id, point2_lat, point2_lon, point2_precipitation_value);`
 
-`INSERT INTO "Path" VALUES (path_id, point1_id, point2_id);`
+`INSERT INTO "Path" VALUES (point1_id, point2_id);`
 
 ### Use-case запросы:
 
@@ -189,15 +179,15 @@ WHERE (point.lon - point_lon)*(point.lon - point_lon) + (point.lat - point_lat)*
 
 Поиск самого короткого пути от точки с **id = point1_id** до точки с **id = point2_id**. Количество запросов - 2 (но больших и страшных).
 
-`WITH RECURSIVE r AS ( SELECT way.start_point_id, way.end_point_id, '1' as path FROM "Path" way WHERE way.start_point_id = point1_id UNION SELECT way2.start_point_id, way2.end_point_id, r.path || ' ' || r.end_point_id FROM "Path" way2 JOIN r ON way2.start_point_id = r.end_point_id)`
+`WITH RECURSIVE r AS ( SELECT way.start_point_id, way.end_point_id, '1' as path FROM "Way" way WHERE way.start_point_id = point1_id UNION SELECT way2.start_point_id, way2.end_point_id, r.path || ' ' || r.end_point_id FROM "Way" way2 JOIN r ON way2.start_point_id = r.end_point_id)`
 
 `SELECT * FROM r WHERE r.end_point_id = point2_id AND char_length(path) = (SELECT MIN(char_length(path)) FROM r WHERE r.end_point_id = point2_id);`
 
 # Сравнение двух моделей
 
-По объему памяти при хранении N точек и B зданий SQL модель занимает **N * 96B + B * 338B**, NoSQL модель **N * 64B + B * 59B**.
+По объему памяти при хранении N объектов SQL модель занимает **N * 1814B**, NoSQL модель **N * 917B**.
 
-Избыточность SQL модели при хранении информации о B зданиях и B * 20 точках - **1.59**, NoSQL - **1.32**.
+Избыточность SQL модели при хранении информации о N объектах - **1.1**, NoSQL - **1.79**.
 
 По количеству и сложности требуемых запросов более оптимальной является NoSQL модель.
 
