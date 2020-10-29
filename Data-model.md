@@ -1,5 +1,5 @@
 # NoSQL model
-![](https://psv4.userapi.com/c856528/u139938256/docs/d4/dad2b8a3eb1a/graph_1.png?extra=X77V2jfUrgnZ-r2ztlFkMJIih9VhPvjxI_72tANVzDdAkRA8kMidmx0gL1brqIVVleFIEah9h8nd5BGh7h5jOrXqeC8Z_uoIZTFwDQqVVz7JJiptU5u4gzKp5t_EhsITGi3vzXIY3UhtM8SBKX8ZHib0)
+![](https://psv4.userapi.com/c856216/u139938256/docs/d9/c7e2c15d52f8/graph_4.png?extra=yj4XfhqTkUDLptSh69yZbh4m-QntdnaqYDQ84wNbrfal8w3GHy4KPM2qb0VFFOmtCEEJy_VSrwTe81wLTPdhP5yQtEJOTFttJkpbytomqVtmiVVuqJ8ckNJfGC7j2D_rNmn0528zLd93LAh3ZQuN0paX)
 
 ## Сущности
 #### Point - вершина графа, точка на карте:
@@ -12,22 +12,47 @@ lat (Float) - широта точки;
 
 precipitation_value (Integer) - количество осадков в данной точке.
 
+#### Way - связь, описывающая путь между точками:
 
-#### Way - связь, описывающая путь между точками.
+osm_id (Integer) - идентификатор пути в OpenStreetMap;
+
+#### Building - вершина графа, здание на карте:
+
+inner_way_id (Integer) - идентификатор пути, который объединяет точки внутри здания;
+
+outer_way_id (Integer) - идентификатор пути, который объединяет точки снаружи здания;
+
+street (String) - название улицы;
+
+house_number (String) - номер дома;
+
+#### Start_point - связь, соединяющая описание здания с первыми точками путей, которые в него входят.
+
+way_id (Integer) - идентификатор пути
 
 ## Размер данных
-Vpoint = V_id + Vosm_id + Vlon + Vlat+ Vp_val = 4B + 8B + 4B+ 4B + 8B = 28B;
+Vpoint = V_id + Vosm_id + Vlon + Vlat+ Vp_val = 4B + 8B + 4B+ 4B + 8B = 28B
 
-Vway = V_id = 4B;
+Vway = V_id + Vosm_id = 4B + 8B = 12B
+
+В среднем название улицы содержит 15 символов, а номер дома - 3 символа => Vstreet = 12B, Vhouse_number = 3B.
+
+Vbuilding = V_id + Vinner_way_id + Vouter_way_id + Vstreet + Vhouse_number = 4B + 8B + 8B + 12B + 3B = 35B
+
+Vstart_point = V_id + Vway_id = 4B + 8B = 12B
 
 В среднем одна точка соединена с тремя другими точками:
 
- V = Vpoint + 3 * Vway = 40B;
+ V1 = Vpoint + 3 * Vway = 64B
+
+Каждое здание соединено с двумя точками:
+
+V2 = Vbuilding + 2 * Vstart_point = 35B + 12B = 47B
 
 ### Направление роста модели при увеличении количества объектов
-При хранении графа из N узлов его размер:
+При хранении графа с N точками и B зданиями его размер:
 
- V(N) = V * N = N * (Vpoint + 3 * Vway) = N*40B.
+ V(N) = V1 * N + V2 * P = N * 64B + B * 47B
 
 ### Избыточность модели
 Так как данные не дублируются, модель не является избыточной.
