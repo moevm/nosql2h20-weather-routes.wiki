@@ -12,7 +12,7 @@ lat (Float) - широта точки;
 
 precipitation_value (Integer) - количество осадков в данной точке.
 
-#### Way - связь, описывающая путь между точками:
+#### WAY- связь, описывающая путь между точками:
 
 osm_id (Integer) - идентификатор пути в OpenStreetMap;
 
@@ -26,7 +26,7 @@ street (String) - название улицы;
 
 house_number (String) - номер дома;
 
-#### Start_point - связь, соединяющая описание здания с первыми точками путей, которые в него входят.
+#### START_POINT- связь, соединяющая описание здания с первыми точками путей, которые в него входят.
 
 way_id (Integer) - идентификатор пути
 
@@ -52,11 +52,11 @@ V2 = Vbuilding + 2 * Vstart_point = 35B + 12B = 47B
 ### Направление роста модели при увеличении количества объектов
 При хранении графа с N точками и B зданиями его размер:
 
- V(N) = V1 * N + V2 * P = N * 64B + B * 47B
+ V(N, B) = V1 * N + V2 * P = N * 64B + B * 47B
 
 ### Избыточность модели
+
 (В ПРОЦЕССЕ)
-Так как данные не дублируются, модель не является избыточной.
 
 ## Запросы
 ### Общие
@@ -82,7 +82,7 @@ V2 = Vbuilding + 2 * Vstart_point = 35B + 12B = 47B
 # SQL model
 
 (В ПРОЦЕССЕ ПЕРЕДЕЛЫВАНИЯ)
-![](https://psv4.userapi.com/c856420/u139938256/docs/d13/cbaa8baee4cb/n_3.png?extra=eNb-PVqJ5wJPfRW4VRr4pKWpLLPcAAaawaARdmI3GA9lxPTcch_At4bK728jxGzMTORpGCs51744oNzggKHzz7h9Oi85oMe93m2VIjXYp3jIct_LVq63uLnGCUgbNvNs7liq8oXiur48_DaNc9Wtqpow)
+![](https://psv4.userapi.com/c856336/u139938256/docs/d17/402d9b72aff6/n_2__2.png?extra=RXkjxpxW3-5PyP64T6UdVdowCjzPH75CxNunnmvoVjdRzg-SN396CFrkGma5_8hkhgPye3jJ9oPpoW3Sac7_WvdOfdwH6nFB9yVYbco1pZBEY0vWYPTuCZrkYVMCgzyll04ia1kMEXRkUhHRw5i8ZT6S)
 ## Сущности
 #### Taблица Point - точка на карте:
 
@@ -94,45 +94,53 @@ lat (Float) - широта точки;
 
 precipitation_value (Integer) - количество осадков в данной точке.
 
-#### Таблица Way - путь между двумя точками:
+#### Таблица Path - путь между двумя точками:
 
-id (Integer) - идентификатор пути;
+id (Integer) - идентификатор;
 
 start_point_id (Integer) - id первой точки;
 
 end_point_id (Integer) - id второй точки.
 
+### Таблица Path_to_way - таблица для объединения путей между точками в основной путь:
+
+way_id (Integer) - идентификатор основного пути;
+
+path_id (Integer) - идентификатор пути.
+
 ### Таблица Building - здание на карте:
 
 id (Integer) - идентификатор здания;
 
-inner_way_id (Integer) - идентификатор пути, который объединяет точки внутри здания;
+inner_way_id (Integer) - идентификатор основного пути, который объединяет точки внутри здания;
 
-outer_way_id (Integer) - идентификатор пути, который объединяет точки снаружи здания;
+outer_way_id (Integer) - идентификатор основного пути, который объединяет точки снаружи здания;
 
 street (VARCHAR(20)) - название улицы;
 
 house_number (VARCHAR(6)) - номер дома.
 
 ## Размер данных
-Vpoint = Vid + Vlon+ Vlat = 8B + 4B + 4B + 8B = 24B;
+Vpoint = Vid + Vlon+ Vlat = 8B + 4B + 4B + 8B = 24B
 
-Vway = V_id + Vs_p_id + Ve_p_id = 8B + 8B + 8B = 24B;
+Vpath = Vid + Vs_p_id + Ve_p_id = 8B + 8B + 8B = 24B
+
+Vpath_to_way = Vway_id + Vpath_id = 8B + 8B = 16B
 
 Vbuilding = Vid + Vinner_way_id + Vouter_way_id + Vstreet + Vhouse_number = 8B + 8B + 8B + 20B + 6B = 50B
 
-Рассчитаем количество данных: 
+В среднем одна точка соединена с тремя другими:
 
-V1 = Vpoint + 3 * Vway = 96B;
+V1 = Vpoint + 3 * V path = 96B
 
-Каждое здание соединено с двумя путями:
+Каждое здание соединено с двумя основными путями, в каждый основной путь входит в среднем 9 соединительных путей (path):
 
-V2 = Vbuilding
+V2 = Vbuilding + 2 * 9 * V path_to_way = 338B
 
 ### Направление роста модели при увеличении количества объектов
-При хранении N точек:
+При хранении N точек и B зданий:
 
- V(N) = V * N = N * (Vpoint + 3 * Vway) = N*72B.
+ V(N, B) = N * V1 + B * V2 = N * 96B + B * 338B
 
 ### Избыточность модели
 Так как данные не дублируются, модель не является избыточной.
@@ -167,7 +175,7 @@ WHERE (point.lon - point_lon)*(point.lon - point_lon) + (point.lat - point_lat)*
 
 # Сравнение двух моделей
 
-По объему памяти при хранении N точек SQL модель занимает **N*72B**, NoSQL модель **N*40B**.
+По объему памяти при хранении N точек и B зданий SQL модель занимает **N * 96B + B * 338B**, NoSQL модель **N * 64B + B * 47B**.
 
 По количеству и сложности требуемых запросов более оптимальной является NoSQL модель.
 
