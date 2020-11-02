@@ -11,4 +11,4 @@
 * Пользователь нажал кнопку «Найти» до того как ввел точки отправления и прибытия:
 1. Выводится сообщение о том, что введены не все нужные точки;
 2. Переход к шагу 1 основного сценария.
-![](https://sun9-14.userapi.com/8vxz1OBmymTg4tm6xx_YJCSkBBjauhF7Cj8u0A/jlQCbkYuziY.jpg)
+![](https://sun9-50.userapi.com/7ySkUGNb4JIk7fP_PBoNrXm5KBumzfgGC8CylA/XBJCG7gx5Cs.jpg)
