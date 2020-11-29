@@ -1,5 +1,5 @@
 # NoSQL model
-![](https://psv4.userapi.com/c856436/u139938256/docs/d5/42f311bc1ab8/graph_6.png?extra=ZnrsB30XUVEzR4bcIuNOV2Z-h_EmekfxN0cPig3RyBFX19NNFY0h46gXsVoWbqVwh-f0mFSHqDjCRk_WJeRdMXUMX_PMrWsc1XquuDZ-FRxPh7IJMXe2y17CRYElQBk9lQbeYWCvqcxTbCVlbYWRKO3T)
+![](https://github.com/moevm/nosql2h20-weather-routes/blob/dev/docs/bd1.png?raw=true)
 
 ## Сущности
 #### Point - вершина графа, точка на карте:
@@ -80,7 +80,7 @@ V(N) = N * V = N * 917B
 `MATCH (a { osm_id:point1_osm_id }),(b { osm_id:point2_osm_id }), p = shortestPath((a)-[*..]-(b)) RETURN p`
 
 # SQL model
-![](https://psv4.userapi.com/c856532/u139938256/docs/d10/bf8beb069461/n_2__4.png?extra=qdvyzaTfQt3jqIMG7n4AVLfwudZd4QAb7hy7FzC-91MvoOJ9CpmaeURm32ghKEpZY3ZGk5RPMUUm__M3Y6-UPcifwnFHVNVJezWkj-1Y1RrzO3SZ5RbQNR7aCJXPssvqj5LuW9C4SmSVKFWnGFfF0kMi)
+![](https://github.com/moevm/nosql2h20-weather-routes/blob/dev/docs/bd2.png?raw=true)
 ## Сущности
 #### Taблица Point - точка на карте:
 
